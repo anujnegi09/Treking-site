@@ -363,19 +363,8 @@ export default function ScrollSequence() {
 
     const images: HTMLImageElement[] = [];
     let currentFrame = 0;
-
-    for (let i = 1; i <= FRAME_COUNT; i++) {
-      const img = new Image();
-      img.src = `/frames/frame-${String(i).padStart(4, "0")}.webp`;
-
-      img.onload = () => {
-        if (i - 1 === currentFrame) {
-          render(currentFrame);
-        }
-      };
-
-      images.push(img);
-    }
+    let frameRequest = 0;
+    let isActive = true;
 
     const render = (index: number) => {
       const image = images[index];
@@ -389,6 +378,9 @@ export default function ScrollSequence() {
         canvas.width = width;
         canvas.height = height;
       }
+
+      context.imageSmoothingEnabled = true;
+      context.imageSmoothingQuality = "high";
 
       const imageRatio = image.naturalWidth / image.naturalHeight;
       const canvasRatio = width / height;
@@ -415,6 +407,34 @@ export default function ScrollSequence() {
       );
     };
 
+    const scheduleRender = (index: number) => {
+      currentFrame = Math.max(0, Math.min(FRAME_COUNT - 1, index));
+
+      if (frameRequest || !isActive) return;
+
+      frameRequest = window.requestAnimationFrame(() => {
+        frameRequest = 0;
+        render(currentFrame);
+      });
+    };
+
+    for (let i = 1; i <= FRAME_COUNT; i++) {
+      const img = new Image();
+      img.decoding = "async";
+      img.loading = "eager";
+      img.src = `/frames/frame-${String(i).padStart(4, "0")}.webp`;
+
+      img.onload = () => {
+        if (i - 1 === currentFrame) {
+          scheduleRender(currentFrame);
+        }
+      };
+
+      images.push(img);
+    }
+
+    scheduleRender(0);
+
     const animation = { frame: 0 };
 
     const ctx = gsap.context(() => {
@@ -439,9 +459,10 @@ export default function ScrollSequence() {
           trigger: section,
           start: "top top",
           end: "+=3000",
-          scrub: 1,
+          scrub: 0.65,
           pin: true,
           anticipatePin: 1,
+          invalidateOnRefresh: true,
         },
       });
 
@@ -453,8 +474,7 @@ export default function ScrollSequence() {
           duration: 3,
           ease: "none",
           onUpdate: () => {
-            currentFrame = Math.round(animation.frame);
-            render(currentFrame);
+            scheduleRender(Math.round(animation.frame));
           },
         },
         0
@@ -511,10 +531,12 @@ export default function ScrollSequence() {
       });
     }, section);
 
-    const handleResize = () => render(currentFrame);
+    const handleResize = () => scheduleRender(currentFrame);
     window.addEventListener("resize", handleResize);
 
     return () => {
+      isActive = false;
+      window.cancelAnimationFrame(frameRequest);
       window.removeEventListener("resize", handleResize);
       ctx.revert();
     };
@@ -534,7 +556,13 @@ export default function ScrollSequence() {
       {/* Background contrast */}
       <div className="pointer-events-none absolute inset-0 bg-black/25" />
 
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/60 via-transparent to-black/20" />
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "linear-gradient(to right, rgba(0, 0, 0, 0.6), transparent, rgba(0, 0, 0, 0.2))",
+        }}
+      />
 
 
       <div className="relative px-8 md:px-16 lg:px-20 top-40">

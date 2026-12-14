@@ -59,7 +59,7 @@ export default function AboutPage() {
           </p>
 
           <Link
-            href="/explore"
+            href="/treks"
             className="mt-9 inline-flex items-center gap-3 rounded-full bg-emerald-500 px-7 py-4 font-semibold text-black transition hover:bg-emerald-400"
           >
             Explore our treks <span aria-hidden="true">↗</span>
@@ -210,7 +210,7 @@ export default function AboutPage() {
             </p>
 
             <Link
-              href="/explore"
+              href="/treks"
               className="mt-9 inline-flex rounded-full bg-emerald-500 px-8 py-4 font-semibold text-black transition hover:bg-emerald-400"
             >
               Find your next trek ↗
