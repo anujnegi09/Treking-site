@@ -48,7 +48,7 @@ export default function HomeSections() {
             </h2>
           </div>
           <p className="max-w-2xl text-lg leading-8 text-white/65 lg:justify-self-end">
-            Trekora helps you find the trails that feel right for you. From
+            Trailcrew helps you find the trails that feel right for you. From
             your first mountain morning to the route you will never stop
             talking about, your next journey starts with a little curiosity.
           </p>

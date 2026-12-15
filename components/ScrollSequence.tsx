@@ -341,6 +341,7 @@ const FRAME_COUNT = 88;
 export default function ScrollSequence() {
   const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const scrollCueRef = useRef<HTMLDivElement>(null);
 
   // Left side: changing captions
   const caption1Ref = useRef<HTMLParagraphElement>(null);
@@ -355,8 +356,9 @@ export default function ScrollSequence() {
   useEffect(() => {
     const section = sectionRef.current;
     const canvas = canvasRef.current;
+    const scrollCue = scrollCueRef.current;
 
-    if (!section || !canvas) return;
+    if (!section || !canvas || !scrollCue) return;
 
     const context = canvas.getContext("2d");
     if (!context) return;
@@ -532,12 +534,30 @@ export default function ScrollSequence() {
     }, section);
 
     const handleResize = () => scheduleRender(currentFrame);
+    let previousScrollY = window.scrollY;
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+
+      if (currentScrollY > previousScrollY + 4) {
+        gsap.to(scrollCue, {
+          autoAlpha: 0,
+          duration: 0.35,
+          ease: "power2.out",
+        });
+        window.removeEventListener("scroll", handleScroll);
+      }
+
+      previousScrollY = currentScrollY;
+    };
+
     window.addEventListener("resize", handleResize);
+    window.addEventListener("scroll", handleScroll, { passive: true });
 
     return () => {
       isActive = false;
       window.cancelAnimationFrame(frameRequest);
       window.removeEventListener("resize", handleResize);
+      window.removeEventListener("scroll", handleScroll);
       ctx.revert();
     };
   }, []);
@@ -563,6 +583,20 @@ export default function ScrollSequence() {
             "linear-gradient(to right, rgba(0, 0, 0, 0.6), transparent, rgba(0, 0, 0, 0.2))",
         }}
       />
+
+      <div ref={scrollCueRef} className="pointer-events-none absolute left-1/2 top-28 z-20 -translate-x-1/2 text-center text-white sm:top-32">
+        <p className="text-[0.65rem] font-semibold uppercase tracking-[0.35em] text-emerald-300 sm:text-xs">
+          Scroll down
+        </p>
+        <p className="mt-2 text-sm font-medium text-white/75 sm:text-base">
+          Chase the sunrise
+        </p>
+        <div className="mt-3 flex justify-center gap-1 text-emerald-300" aria-hidden="true">
+          <span className="animate-bounce text-lg [animation-delay:-0.2s]">⌄</span>
+          <span className="animate-bounce text-lg [animation-delay:-0.1s]">⌄</span>
+          <span className="animate-bounce text-lg">⌄</span>
+        </div>
+      </div>
 
 
       <div className="relative px-8 md:px-16 lg:px-20 top-40">
